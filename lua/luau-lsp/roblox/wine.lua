@@ -64,10 +64,8 @@ function M.to_wine_path(path)
     return path
   end
 
-  local real_path = vim.uv.fs_realpath(path)
-
-  if linux_path_cache[real_path] then
-    return linux_path_cache[real_path]
+  if linux_path_cache[path] then
+    return linux_path_cache[path]
   end
 
   if linux_path_cache_size >= PATH_CACHE_LIMIT then
@@ -75,6 +73,7 @@ function M.to_wine_path(path)
     linux_path_cache = {}
   end
 
+  local real_path = vim.uv.fs_realpath(path)
   local dos_devices = vim.fs.joinpath(wine_prefix, "dosdevices")
 
   local best_guess = nil
@@ -117,7 +116,7 @@ function M.to_wine_path(path)
     return path
   end
 
-  linux_path_cache[wine_path] = wine_path
+  linux_path_cache[path] = wine_path
   linux_path_cache_size = linux_path_cache_size + 1
 
   return wine_path
