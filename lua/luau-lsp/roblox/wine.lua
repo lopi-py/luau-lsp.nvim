@@ -45,11 +45,11 @@ function M.to_linux_path(path)
   local drive_letter = path:sub(1, 2):lower()
   local rest_of_path = path:sub(4, -1)
 
-  local final_path = string.format(
+  local final_path = vim.uv.fs_realpath(string.format(
     "%s/%s",
     vim.fs.joinpath(wine_prefix, "dosdevices", drive_letter),
     table.concat(vim.split(rest_of_path, "\\"), "/")
-  )
+  ))
 
   wine_path_cache[path] = final_path
   wine_path_cache_size = wine_path_cache_size + 1
