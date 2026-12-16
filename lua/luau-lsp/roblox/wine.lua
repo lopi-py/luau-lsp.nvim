@@ -45,11 +45,14 @@ function M.to_linux_path(path)
   local drive_letter = path:sub(1, 2):lower()
   local rest_of_path = path:sub(4, -1)
 
-  local final_path = vim.uv.fs_realpath(string.format(
-    "%s/%s",
-    vim.fs.joinpath(wine_prefix, "dosdevices", drive_letter),
-    table.concat(vim.split(rest_of_path, "\\"), "/")
-  ))
+  local rest_of_path_unix = table.concat(vim.split(rest_of_path, "\\"), "/")
+  local unix_path = vim.fs.joinpath(wine_prefix, "dosdevices", drive_letter, rest_of_path_unix)
+  local final_path = vim.uv.fs_realpath(unix_path)
+  if type(final_path) ~= "string" then
+    final_path = unix_path
+    -- if for some reason realpath returns nil, use the symlinked path. some stuff will not work properly (such as automatically updating fields for modulescripts, if a symlink path is used any updates will now show up until you restart nvim. speaking from experience.) but its better than just throwing an error.
+    log.warn("Failed to get realpath for %s", unix_path) -- we'll still warn the user though.
+  end
 
   wine_path_cache[path] = final_path
   wine_path_cache_size = wine_path_cache_size + 1
