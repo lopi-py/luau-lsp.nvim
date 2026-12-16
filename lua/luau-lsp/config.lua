@@ -26,6 +26,7 @@ local log = require "luau-lsp.log"
 ---@class luau-lsp.Config.Plugin
 ---@field enabled boolean
 ---@field port integer
+---@field wine_prefix? string
 
 ---@class luau-lsp.Config.Server
 ---@field path string

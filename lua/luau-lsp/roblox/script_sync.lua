@@ -1,4 +1,5 @@
 local async = require "luau-lsp.async"
+local wine = require "luau-lsp.roblox.wine"
 local wsl = require "luau-lsp.roblox.wsl"
 
 ---@class luau-lsp.roblox.ScriptSyncNode
@@ -67,7 +68,7 @@ M.find_script_files = async.wrap(function(callback)
     end
 
     local paths = vim.split(stdout, "\n", { trimempty = true })
-    callback(nil, vim.tbl_map(wsl.to_windows_path, paths))
+    callback(nil, vim.tbl_map(wine.is_wine and wine.to_wine_path or wsl.to_windows_path, paths))
   end)
 
   if not ok then
@@ -77,10 +78,12 @@ end)
 
 ---@param node luau-lsp.roblox.ScriptSyncNode
 local function normalize_node(node)
+  ---@type fun(path : string): string
+  local appropiate_function = wine.is_wine and wine.to_linux_path or wsl.to_wsl_path
   local paths = node.FilePaths
   if paths then
     for i = 1, #paths do
-      paths[i] = wsl.to_wsl_path(paths[i])
+      paths[i] = appropiate_function(paths[i])
     end
   end
 
@@ -94,7 +97,7 @@ end
 
 ---@param tree luau-lsp.roblox.ScriptSyncNode
 function M.normalize_file_paths(tree)
-  if not wsl.is_wsl then
+  if not wsl.is_wsl and not wine.is_wine then
     return
   end
   normalize_node(tree)
